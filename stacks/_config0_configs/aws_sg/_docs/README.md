@@ -34,7 +34,7 @@ This records the resource `my-project-security-groups` and creates the groups `m
 |------|-------------|---------|
 | vpc_id | VPC network identifier | null |
 | aws_default_region | Default AWS region | eu-west-1 |
-| sg_name | Base for the resource name and the four security-group names (`<sg_name>-security-groups`, `<sg_name>-bastion|web|api|database`). Set it when the VPC already carries another set of these groups. | vpc_name |
+| sg_name | Base for the resource name and the four security-group names (`<sg_name>-security-groups`, `<sg_name>-bastion\|web\|api\|database`). Set it when the VPC already carries another set of these groups. | vpc_name |
 
 ## Dependencies
 

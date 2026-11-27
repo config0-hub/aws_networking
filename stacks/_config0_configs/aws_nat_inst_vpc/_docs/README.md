@@ -22,7 +22,6 @@ This stack creates a NAT instance using an Auto Scaling Group (ASG) in an AWS VP
 | cidr_ingress_accept | Allowed CIDR blocks for NAT traffic | 10.0.0.0/16,10.10.0.0/16,10.20.0.0/16,10.30.0.0/16 |
 | ssh_key_name | SSH key identifier for resource access | null |
 | aws_default_region | Default AWS region | eu-west-1 |
-| timeout | Configuration for timeout | 600 |
 
 ## Dependencies
 

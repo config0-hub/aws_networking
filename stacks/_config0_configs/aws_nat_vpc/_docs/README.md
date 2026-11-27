@@ -18,7 +18,6 @@ This stack creates an AWS NAT Gateway in a public subnet and configures it for p
 | Name | Description | Default |
 |------|-------------|---------|
 | aws_default_region | Default AWS region | eu-west-1 |
-| timeout | Configuration for timeout | 600 |
 
 ## Dependencies
 

@@ -19,6 +19,8 @@ This stack creates an AWS Virtual Private Cloud (VPC) with appropriate security 
 | vpc_id | VPC network identifier | null |
 | eks_cluster | EKS cluster name | &nbsp; |
 | aws_default_region | Default AWS region | eu-west-1 |
+| enable_ssm_endpoints | Opt-in: create ssm/ssmmessages/ec2messages interface endpoints for no-public-IP SSM-managed hosts | false |
+| enable_nat_gateway | Opt-in: create a NAT gateway in the first public subnet and route private-subnet egress through it | false |
 
 ## Dependencies
 
