@@ -3,11 +3,6 @@ variable "aws_default_region" {
   description = "AWS region containing requester VPC-B"
 }
 
-variable "vpc_peering_name" {
-  type        = string
-  description = "Name of the VPC peering connection"
-}
-
 variable "vpc_peering_connection_id" {
   type        = string
   description = "ID of the accepted VPC peering connection"

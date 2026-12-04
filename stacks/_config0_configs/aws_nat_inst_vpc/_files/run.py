@@ -35,10 +35,6 @@ def run(stackargs):
                              default="t3.nano,t3a.nano,t3.micro,t3a.micro,t3.small,t3a.small",
                              types="str")
 
-    stack.parse.add_optional(key="cidr_ingress_accept",
-                             default="10.0.0.0/16,10.10.0.0/16,10.20.0.0/16,10.30.0.0/16",
-                             types="str")
-
     # the nat needs to be attached to a public subnet
     stack.parse.add_required(key="public_subnet_ids",
                              types="str")
@@ -67,11 +63,6 @@ def run(stackargs):
     stack.init_variables()
     stack.init_execgroups()
     stack.init_substacks()
-
-    stack.set_variable("private_cidr_ingress_accept",
-                       stack.to_list(stack.cidr_ingress_accept),
-                       tags="tfvar",
-                       types="list")
 
     stack.set_variable("instance_types",
                        stack.to_list(stack.instance_types),

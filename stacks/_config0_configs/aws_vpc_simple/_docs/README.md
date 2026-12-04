@@ -15,7 +15,6 @@ This stack creates an AWS Virtual Private Cloud (VPC) with appropriate security 
 
 | Name | Description | Default |
 |------|-------------|---------|
-| tier_level | Configuration for tier level | &nbsp; |
 | vpc_id | VPC network identifier | null |
 | eks_cluster | EKS cluster name | &nbsp; |
 | aws_default_region | Default AWS region | eu-west-1 |

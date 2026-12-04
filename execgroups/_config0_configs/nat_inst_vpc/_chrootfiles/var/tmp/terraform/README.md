@@ -22,7 +22,6 @@ module "nat_instance" {
   service_name               = "myapp"
   vpc_id                     = "vpc-12345678"
   public_subnet_id           = "subnet-12345678"
-  private_cidr_ingress_accept = ["10.0.0.0/8"]
   route_table_private_ids    = ["rtb-12345678"]
   
   # Optional parameters
@@ -47,10 +46,8 @@ module "nat_instance" {
 | aws_default_region | AWS Region for the resources | `string` | `"us-east-1"` | no |
 | cloud_tags | Additional tags to apply to all resources created by this module | `map(string)` | `{}` | no |
 | enabled | Whether to enable the NAT instance (resources will still be created but ASG will have 0 instances if false) | `bool` | `true` | no |
-| host_ip | Host IP address (last octet) of NAT instance | - | `null` | no |
 | image_id | AMI ID for the NAT instance (defaults to latest Amazon Linux 2 if not specified) | `string` | `""` | no |
 | instance_types | List of EC2 instance types to use in the mixed instances policy (in order of preference) | `list(string)` | `["t3.nano", "t3a.nano", "t3.micro", "t3a.micro", "t3.small", "t3a.small"]` | no |
-| private_cidr_ingress_accept | List of CIDR blocks allowed to connect to the NAT instance | `list(string)` | - | yes |
 | public_subnet_id | ID of the public subnet where the NAT instance will be placed | `string` | - | yes |
 | route_table_private_ids | List of route table IDs for private subnets that will use the NAT instance as their gateway | `list(string)` | `[]` | no |
 | service_name | Name of the service/component for resource naming and tagging | `string` | - | yes |

@@ -30,10 +30,6 @@ def run(stackargs):
                              tags="tfvar,db,resource",
                              types="str")
 
-    stack.parse.add_required(key="tier_level",
-                             default="3",
-                             types="str")
-
     stack.parse.add_optional(key="vpc_id",
                              tags="tfvar,resource",
                              types="str",

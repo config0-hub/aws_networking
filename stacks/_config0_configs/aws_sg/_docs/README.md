@@ -26,7 +26,6 @@ This records the resource `my-project-security-groups` and creates the groups `m
 | Name | Description | Default |
 |------|-------------|---------|
 | vpc_name | VPC network name | &nbsp; |
-| tier_level | Configuration for tier level | 3 |
 
 ### Optional Variables
 

@@ -15,12 +15,6 @@ variable "service_name" {
   type        = string
 }
 
-variable "host_ip" {
-  description = "Host IP address (last octet) of NAT instance"
-  type        = string
-  default     = null
-}
-
 variable "vpc_id" {
   description = "ID of the VPC where the NAT instance will be deployed"
   type        = string
@@ -29,11 +23,6 @@ variable "vpc_id" {
 variable "public_subnet_id" {
   description = "ID of the public subnet where the NAT instance will be placed"
   type        = string
-}
-
-variable "private_cidr_ingress_accept" {
-  description = "List of CIDR blocks allowed to connect to the NAT instance"
-  type        = list(string)
 }
 
 variable "route_table_private_ids" {

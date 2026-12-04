@@ -15,16 +15,22 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
+import os
+
 from config0_publisher.terraform import TFConstructor
 
 
 def _get_lambda_arn(stack):
-    """Lookup lambda execution ARN by name and region."""
+    """Look up one Lambda invoke ARN by name, region and execution account."""
     _lookup = {
         "must_exists": True,
+        "must_be_one": True,
         "resource_type": "aws_lambda",
         "name": stack.lambda_name,
-        "match": {"aws_default_region": stack.aws_default_region}
+        "match": {
+            "aws_default_region": stack.aws_default_region,
+            "aws_account_id": os.environ["TARGET_AWS_ACCOUNT"]
+        }
     }
 
     return list(stack.get_resource(**_lookup))[0]["invoke_arn"]

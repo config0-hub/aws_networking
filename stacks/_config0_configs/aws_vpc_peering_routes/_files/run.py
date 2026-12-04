@@ -22,7 +22,7 @@ def run(stackargs):
     stack = newStack(stackargs)
 
     stack.parse.add_required(key="vpc_peering_name",
-                             tags="tfvar,db",
+                             tags="db",
                              types="str")
     stack.parse.add_required(key="vpc_peering_connection_id",
                              tags="tfvar",
