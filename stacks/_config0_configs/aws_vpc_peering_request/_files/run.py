@@ -59,7 +59,7 @@ def run(stackargs):
         stack=stack,
         execgroup_name=stack.tf_execgroup.name,
         provider="aws",
-        tf_runtime="tofu:1.10.6",
+        tf_runtime="tofu:1.13.11",
         resource_name=stack.vpc_peering_name,
         resource_type="vpc_peering_request",
     )

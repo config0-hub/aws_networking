@@ -32,7 +32,7 @@ variable "route_table_private_ids" {
 }
 
 variable "image_id" {
-  description = "AMI ID for the NAT instance (defaults to latest Amazon Linux 2 if not specified)"
+  description = "AMI ID for the NAT instance (defaults to latest Amazon Linux 2023 if not specified)"
   type        = string
   default     = ""
 }

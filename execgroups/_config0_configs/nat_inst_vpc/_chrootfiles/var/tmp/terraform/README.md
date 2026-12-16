@@ -46,7 +46,7 @@ module "nat_instance" {
 | aws_default_region | AWS Region for the resources | `string` | `"us-east-1"` | no |
 | cloud_tags | Additional tags to apply to all resources created by this module | `map(string)` | `{}` | no |
 | enabled | Whether to enable the NAT instance (resources will still be created but ASG will have 0 instances if false) | `bool` | `true` | no |
-| image_id | AMI ID for the NAT instance (defaults to latest Amazon Linux 2 if not specified) | `string` | `""` | no |
+| image_id | AMI ID for the NAT instance (defaults to latest Amazon Linux 2023 if not specified) | `string` | `""` | no |
 | instance_types | List of EC2 instance types to use in the mixed instances policy (in order of preference) | `list(string)` | `["t3.nano", "t3a.nano", "t3.micro", "t3a.micro", "t3.small", "t3a.small"]` | no |
 | public_subnet_id | ID of the public subnet where the NAT instance will be placed | `string` | - | yes |
 | route_table_private_ids | List of route table IDs for private subnets that will use the NAT instance as their gateway | `list(string)` | `[]` | no |

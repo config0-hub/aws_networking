@@ -86,7 +86,7 @@ def run(stackargs):
     # but this is optional
     tf = TFConstructor(
         stack=stack,
-        tf_runtime="tofu:1.10.6",
+        tf_runtime="tofu:1.13.11",
         execgroup_name=stack.sg_3tier.name,
         provider="aws",
         resource_name=f"{stack.sg_name}-security-groups",
