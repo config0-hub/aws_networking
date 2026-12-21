@@ -1,20 +1,13 @@
 # AWS VPC Module
 
-This OpenTofu module creates a fully configured AWS VPC with public and private subnets across multiple availability zones. The module also includes internet gateways, route tables, and VPC endpoints for S3 and DynamoDB services.
+This module creates a VPC with one public and one private subnet per Availability Zone. Public subnets use an internet gateway. Both route tables have gateway endpoints for S3 and DynamoDB.
 
-## Features
-
-- Creates a VPC with customizable CIDR block (default: 10.10.0.0/16)
-- Provisions public and private subnets in two availability zones
-- Sets up internet gateway for public subnet access
-- Configures route tables for public and private subnets
-- Creates VPC endpoints for S3 and DynamoDB services
-- Applies customizable tags to all resources
+The NAT gateway and Systems Manager interface endpoints are separate options. Both are off by default.
 
 ## Requirements
 
-- OpenTofu >= 1.8.8
-- AWS provider
+- OpenTofu or Terraform `>= 1.1.0`
+- AWS provider `~> 5.0`
 
 ## Usage
 
@@ -22,9 +15,9 @@ This OpenTofu module creates a fully configured AWS VPC with public and private 
 module "vpc" {
   source = "./path/to/module"
 
-  vpc_name          = "my-application-vpc"
+  vpc_name           = "my-application-vpc"
   aws_default_region = "us-west-2"
-  
+
   cloud_tags = {
     Environment = "Production"
     Owner       = "DevOps Team"
@@ -36,12 +29,16 @@ module "vpc" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| aws_default_region | The AWS region where resources will be created | string | "us-east-1" | no |
-| vpc_name | The name of the VPC | string | "default_vpc_name_config0" | no |
-| vpc_tags | Additional tags to apply to VPC resources | map(string) | {} | no |
-| public_subnet_tags | Additional tags to apply to public subnets | map(string) | {"kubernetes.io/role/elb": "1"} | no |
-| private_subnet_tags | Additional tags to apply to private subnets | map(string) | {"kubernetes.io/role/internal_elb": "1"} | no |
-| cloud_tags | Global tags to apply to all resources | map(string) | {} | no |
+| aws_default_region | The AWS region where resources will be created | string | `"us-east-1"` | no |
+| vpc_name | The name of the VPC | string | `"default_vpc_name_config0"` | no |
+| vpc_tags | Additional tags to apply to VPC resources | map(string) | `{}` | no |
+| public_subnet_tags | Additional tags to apply to public subnets | map(string) | `{"kubernetes.io/role/elb": "1"}` | no |
+| private_subnet_tags | Additional tags to apply to private subnets | map(string) | `{"kubernetes.io/role/internal_elb": "1"}` | no |
+| cloud_tags | Default tags for AWS resources that support tagging | map(string) | `{}` | no |
+| base_cidr | First two octets of the VPC network | string | `"10.11"` | no |
+| num_of_subnets | Number of zones with one public and one private subnet each | number | `2` | no |
+| enable_ssm_endpoints | Create interface endpoints for `ssm`, `ssmmessages` and `ec2messages` | bool | `false` | no |
+| enable_nat_gateway | Route private internet traffic through one NAT gateway | bool | `false` | no |
 
 ## Outputs
 
@@ -56,18 +53,18 @@ module "vpc" {
 | private_route_table_id | The ID of the private route table |
 | public_subnet_ids | Comma-separated list of public subnet IDs |
 | private_subnet_ids | Comma-separated list of private subnet IDs |
+| public_subnets | Public subnet details keyed by Availability Zone |
+| private_subnets | Private subnet details keyed by Availability Zone |
+| availability_zones | Selected Availability Zones |
 
-## VPC Configuration
+## Default networks
 
-The VPC is configured with the following CIDR blocks:
+With `base_cidr = "10.11"` and `num_of_subnets = 2`, the VPC uses `10.11.0.0/16`. The first two available zones get these subnets:
 
-- VPC CIDR: 10.10.0.0/16
-- Public Subnets:
-  - AZ a: 10.10.101.0/24
-  - AZ b: 10.10.102.0/24
-- Private Subnets:
-  - AZ a: 10.10.201.0/24
-  - AZ b: 10.10.202.0/24
+| Zone | Public | Private |
+| --- | --- | --- |
+| First | `10.11.101.0/24` | `10.11.201.0/24` |
+| Second | `10.11.102.0/24` | `10.11.202.0/24` |
 
 ## License
 

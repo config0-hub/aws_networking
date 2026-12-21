@@ -1,27 +1,23 @@
-# Variable definitions with improved documentation and types
-
 variable "stage" {
-  description = "The deployment stage for the API Gateway"
+  description = "Stage name for the REST API deployment"
   type        = string
   default     = "v1"
 }
 
 variable "resource_name" {
-  description = "The name of the resource path for the API Gateway"
+  description = "Name of the greedy path parameter and suffix of base_url"
   type        = string
   default     = "codebuild"
 }
 
 variable "lambda_invoke_arn" {
-  description = "The ARN of the Lambda function to invoke"
+  description = "Lambda invoke ARN for both POST integrations"
   type        = string
-  # Required field with no default
 }
 
 variable "lambda_name" {
   description = "The name of the Lambda function"
   type        = string
-  # Required field with no default
 }
 
 variable "apigateway_name" {
@@ -31,13 +27,13 @@ variable "apigateway_name" {
 }
 
 variable "aws_default_region" {
-  description = "The AWS region where resources will be created"
+  description = "AWS region for the provider"
   type        = string
   default     = "eu-west-1"
 }
 
 variable "cloud_tags" {
-  description = "Additional tags to apply to cloud resources"
+  description = "Default tags for AWS resources that support tagging"
   type        = map(string)
   default     = {}
 }

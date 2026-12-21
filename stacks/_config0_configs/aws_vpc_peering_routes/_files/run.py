@@ -19,6 +19,7 @@ from config0_publisher.terraform import TFConstructor
 
 
 def run(stackargs):
+    """Add the return route from VPC-B after account A accepts peering."""
     stack = newStack(stackargs)
 
     stack.parse.add_required(key="vpc_peering_name",

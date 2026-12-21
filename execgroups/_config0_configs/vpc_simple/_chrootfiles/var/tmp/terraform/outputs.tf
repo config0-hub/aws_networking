@@ -24,7 +24,7 @@ output "name" {
 }
 
 output "public_route_table_id" {
-  description = "The ID of the public route table"
+  description = "ID of the VPC main route table used by the public subnets"
   value       = aws_default_route_table.public.id
 }
 
@@ -43,9 +43,8 @@ output "private_subnet_ids" {
   value       = join(",", [for subnet in aws_subnet.private : subnet.id])
 }
 
-# Additional helpful outputs
 output "public_subnets" {
-  description = "Map of public subnet details"
+  description = "Public subnet ID, CIDR and Availability Zone by zone name"
   value = {
     for az, subnet in aws_subnet.public : az => {
       id   = subnet.id
@@ -56,7 +55,7 @@ output "public_subnets" {
 }
 
 output "private_subnets" {
-  description = "Map of private subnet details"
+  description = "Private subnet ID, CIDR and Availability Zone by zone name"
   value = {
     for az, subnet in aws_subnet.private : az => {
       id   = subnet.id

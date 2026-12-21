@@ -1,13 +1,10 @@
 resource "aws_subnet" "public" {
-  for_each                = local.public_subnets
+  for_each = local.public_subnets
+
   cidr_block              = each.value
   vpc_id                  = aws_vpc.main.id
   map_public_ip_on_launch = true
   availability_zone       = each.key
-
-  lifecycle {
-    ignore_changes = [tags]
-  }
 
   tags = merge(
     var.cloud_tags,
@@ -18,18 +15,19 @@ resource "aws_subnet" "public" {
       subnet_environment = "public"
     },
   )
-}
-
-resource "aws_subnet" "private" {
-  for_each                = local.private_subnets
-  cidr_block              = each.value
-  vpc_id                  = aws_vpc.main.id
-  map_public_ip_on_launch = false # Changed to false since these are private subnets
-  availability_zone       = each.key
 
   lifecycle {
     ignore_changes = [tags]
   }
+}
+
+resource "aws_subnet" "private" {
+  for_each = local.private_subnets
+
+  cidr_block              = each.value
+  vpc_id                  = aws_vpc.main.id
+  map_public_ip_on_launch = false
+  availability_zone       = each.key
 
   tags = merge(
     var.cloud_tags,
@@ -40,4 +38,8 @@ resource "aws_subnet" "private" {
       subnet_environment = "private"
     },
   )
+
+  lifecycle {
+    ignore_changes = [tags]
+  }
 }

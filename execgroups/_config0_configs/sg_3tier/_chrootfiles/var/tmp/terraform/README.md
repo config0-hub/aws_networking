@@ -1,20 +1,13 @@
 # AWS Network Security Groups Module
 
-This Terraform/OpenTofu module creates a set of security groups designed for a layered application architecture:
+This module creates four security groups in an existing VPC. All four allow outbound traffic and TCP and UDP traffic within the same group.
 
-- **Bastion**: Entry point for administrative access
-- **Web**: Public-facing web servers
-- **API**: Internal API servers
-- **Database**: Backend database servers
-
-## Architecture
-
-The security groups are designed to enforce a layered security model:
-
-1. The Bastion layer allows SSH access from the internet
-2. Web layer allows HTTP/HTTPS from the internet and SSH from the Bastion layer
-3. API layer only allows traffic from the Web layer and SSH from the Bastion layer
-4. Database layer only allows traffic from the API layer and SSH from the Bastion layer
+| Group | Additional inbound traffic |
+| --- | --- |
+| Bastion | SSH and HTTPS from any IPv4 address |
+| Web | HTTP and HTTPS from any IPv4 address, SSH from bastion |
+| API | All traffic from web, SSH from bastion |
+| Database | All traffic from API, SSH from bastion |
 
 ## Naming
 
@@ -26,11 +19,11 @@ AWS security-group names are unique inside a VPC. Set `sg_name` when the VPC alr
 
 ```hcl
 module "security_groups" {
-  source = "path/to/module"
+  source = "./path/to/module"
 
   vpc_id   = "vpc-1234567890abcdef0"
   vpc_name = "my-vpc"
-  sg_name  = "my-project"   # optional; unset keeps the bare tier names
+  sg_name  = "my-project" # optional; unset keeps the bare tier names
 
   cloud_tags = {
     Environment = "Production"
@@ -47,7 +40,7 @@ module "security_groups" {
 | vpc_name | Name of the VPC where security groups will be created | `string` | n/a | yes |
 | sg_name | Prefix for the four security-group names and Name tags (`<sg_name>-bastion\|web\|api\|database`); unset keeps the bare tier names and `<vpc_name>-<tier>` tags | `string` | `null` | no |
 | aws_default_region | Default AWS region for resource deployment | `string` | `"us-east-1"` | no |
-| cloud_tags | Additional tags to apply to all resources as a map | `map(string)` | `{}` | no |
+| cloud_tags | Default tags for AWS resources that support tagging | `map(string)` | `{}` | no |
 
 ## Outputs
 
@@ -55,19 +48,19 @@ module "security_groups" {
 |------|-------------|
 | bastion_sg_id | ID of the bastion security group |
 | web_sg_id | ID of the web security group |
-| api_sg_id | ID of the API security group | 
+| api_sg_id | ID of the API security group |
 | db_sg_id | ID of the database security group |
 
 ## Security Considerations
 
 - The Bastion security group allows SSH (port 22) access from anywhere (0.0.0.0/0)
 - Consider restricting SSH access to specific IP addresses or ranges for production environments
-- All security groups include rules that allow all traffic between instances within the same security group
+- All security groups include rules that allow TCP and UDP traffic within the same security group
 
 ## Requirements
 
-- OpenTofu >= 1.8.8
-- AWS Provider
+- OpenTofu or Terraform `>= 1.1.0`
+- AWS provider `~> 5.0`
 
 ## License
 

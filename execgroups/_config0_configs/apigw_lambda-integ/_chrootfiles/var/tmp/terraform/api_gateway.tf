@@ -85,31 +85,31 @@ resource "aws_api_gateway_method_response" "response_200" {
 
 # API Gateway integration response configuration
 resource "aws_api_gateway_integration_response" "IntegrationResponse" {
-  depends_on = [
-    aws_api_gateway_integration.lambda_non_root,
-    aws_api_gateway_integration.lambda_root,
-  ]
   rest_api_id = aws_api_gateway_rest_api.default.id
   resource_id = aws_api_gateway_resource.default.id
   http_method = aws_api_gateway_method.post.http_method
   status_code = aws_api_gateway_method_response.response_200.status_code
 
-  # Transforms the backend JSON response to json. The space is required
+  # Keep the space in the JSON response template.
   response_templates = {
     "application/json" = <<EOF
  
  EOF
   }
+
+  depends_on = [
+    aws_api_gateway_integration.lambda_non_root,
+    aws_api_gateway_integration.lambda_root,
+  ]
 }
 
-# API Gateway deployment configuration
+# Deploy after both integrations and the non-root response are ready.
 resource "aws_api_gateway_deployment" "default" {
+  rest_api_id = aws_api_gateway_rest_api.default.id
+  stage_name  = var.stage
+
   depends_on = [
     aws_api_gateway_integration.lambda_non_root,
     aws_api_gateway_integration_response.IntegrationResponse,
   ]
-
-  rest_api_id = aws_api_gateway_rest_api.default.id
-  stage_name  = var.stage
 }
-

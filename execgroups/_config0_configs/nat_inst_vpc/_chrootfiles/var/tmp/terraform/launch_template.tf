@@ -26,7 +26,7 @@ resource "aws_launch_template" "default" {
   user_data = base64encode(join("\n", [
     "#cloud-config",
     yamlencode({
-      # https://cloudinit.readthedocs.io/en/latest/topics/modules.html
+      # Run the NAT setup before any caller-supplied commands.
       write_files : concat([
         {
           path : "/opt/nat/configure.sh",
@@ -43,4 +43,3 @@ resource "aws_launch_template" "default" {
   description = "Launch template for NAT instance ${var.service_name}"
   tags        = local.common_tags
 }
-

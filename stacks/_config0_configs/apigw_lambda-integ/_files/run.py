@@ -37,8 +37,7 @@ def _get_lambda_arn(stack):
 
 
 def run(stackargs):
-
-    # instantiate authoring stack
+    """Route POST requests to a Lambda function in the execution account."""
     stack = newStack(stackargs)
 
     stack.parse.add_required(key="apigateway_name",
@@ -59,14 +58,10 @@ def run(stackargs):
                              tags="tfvar,db,resource,tf_exec_env",
                              types="str")
 
-    # Add execgroup
     stack.add_execgroup(
         "config0-hub:::aws_networking::apigw_lambda-integ", "tf_execgroup")
-
-    # Add substack
     stack.add_substack('config0-hub:::config0_core::tf_executor')
 
-    # Initialize
     stack.init_variables()
     stack.init_execgroups()
     stack.init_substacks()
@@ -78,12 +73,13 @@ def run(stackargs):
 
     stack.set_variable("timeout", 600)
 
-    # Use the terraform constructor (helper)
-    tf = TFConstructor(stack=stack,
-                       execgroup_name=stack.tf_execgroup.name,
-                       provider="aws",
-                       resource_name=stack.apigateway_name,
-                       resource_type="apigateway_restapi_lambda")
+    tf = TFConstructor(
+        stack=stack,
+        execgroup_name=stack.tf_execgroup.name,
+        provider="aws",
+        resource_name=stack.apigateway_name,
+        resource_type="apigateway_restapi_lambda"
+    )
 
     tf.include(values={
         "aws_default_region": stack.aws_default_region,
@@ -92,8 +88,6 @@ def run(stackargs):
 
     tf.output(keys=["base_url", "arn"])
 
-    # Finalize the tf_executor
-    stack.tf_executor.insert(display=True,
-                             **tf.get())
+    stack.tf_executor.insert(display=True, **tf.get())
 
     return stack.get_results()

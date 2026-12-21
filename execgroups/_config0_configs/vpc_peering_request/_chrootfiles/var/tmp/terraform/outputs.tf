@@ -29,7 +29,7 @@ output "vpc_a_account_id" {
 }
 
 output "vpc_a_region" {
-  description = "AWS region containing accepter VPC-A"
+  description = "AWS region for the peer provider that reads VPC-A"
   value       = var.vpc_a_region
 }
 
@@ -39,6 +39,6 @@ output "vpc_peering_connection_id" {
 }
 
 output "vpc_peering_status" {
-  description = "Status of the VPC peering connection request"
+  description = "Connection status when the requester reads the peering request"
   value       = aws_vpc_peering_connection.request.accept_status
 }

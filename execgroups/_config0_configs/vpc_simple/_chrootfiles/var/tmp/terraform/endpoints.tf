@@ -1,6 +1,5 @@
-# Gateway Endpoints
+# Both route tables use the S3 and DynamoDB gateway endpoints.
 resource "aws_vpc_endpoint" "s3" {
-  depends_on      = [aws_vpc.main]
   vpc_id          = aws_vpc.main.id
   service_name    = "com.amazonaws.${var.aws_default_region}.s3"
   route_table_ids = [aws_route_table.private.id, aws_default_route_table.public.id]
@@ -12,10 +11,11 @@ resource "aws_vpc_endpoint" "s3" {
       Name    = "s3-gw-endpt-${var.vpc_name}"
     },
   )
+
+  depends_on = [aws_vpc.main]
 }
 
 resource "aws_vpc_endpoint" "dynamodb" {
-  depends_on      = [aws_vpc.main]
   vpc_id          = aws_vpc.main.id
   service_name    = "com.amazonaws.${var.aws_default_region}.dynamodb"
   route_table_ids = [aws_route_table.private.id, aws_default_route_table.public.id]
@@ -27,14 +27,14 @@ resource "aws_vpc_endpoint" "dynamodb" {
       Name    = "dynamodb-gw-endpt-${var.vpc_name}"
     },
   )
+
+  depends_on = [aws_vpc.main]
 }
 
-# SSM Interface Endpoints (opt-in via enable_ssm_endpoints, default false)
-# Required for SSM SendCommand against no-public-IP hosts: without
-# ssm/ssmmessages/ec2messages interface endpoints the agent on a private
-# server never reaches the SSM service.
+# Private hosts can use these optional endpoints to reach SSM without internet access.
 resource "aws_security_group" "ssm_endpoints" {
-  count       = var.enable_ssm_endpoints ? 1 : 0
+  count = var.enable_ssm_endpoints ? 1 : 0
+
   name        = "ssm-endpoints-${var.vpc_name}"
   description = "Allow HTTPS from the VPC to the SSM interface endpoints"
   vpc_id      = aws_vpc.main.id
@@ -59,7 +59,6 @@ resource "aws_security_group" "ssm_endpoints" {
 resource "aws_vpc_endpoint" "ssm_interface" {
   for_each = var.enable_ssm_endpoints ? toset(["ssm", "ssmmessages", "ec2messages"]) : toset([])
 
-  depends_on          = [aws_vpc.main]
   vpc_id              = aws_vpc.main.id
   service_name        = "com.amazonaws.${var.aws_default_region}.${each.key}"
   vpc_endpoint_type   = "Interface"
@@ -74,5 +73,6 @@ resource "aws_vpc_endpoint" "ssm_interface" {
       Name    = "${each.key}-if-endpt-${var.vpc_name}"
     },
   )
-}
 
+  depends_on = [aws_vpc.main]
+}

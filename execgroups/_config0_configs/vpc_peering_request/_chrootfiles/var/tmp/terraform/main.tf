@@ -1,10 +1,12 @@
+# Check that the peer credentials belong to vpc_a_account_id before requesting peering.
 data "aws_caller_identity" "peer" {
   provider = aws.peer
 }
 
 data "aws_vpc" "peer" {
   provider = aws.peer
-  id       = var.vpc_a_id
+
+  id = var.vpc_a_id
 }
 
 resource "aws_vpc" "requester" {
@@ -34,15 +36,15 @@ resource "aws_vpc_peering_connection" "request" {
   peer_region   = var.vpc_a_region
   auto_accept   = false
 
+  tags = {
+    Name    = var.vpc_peering_name
+    Product = "vpc-peering"
+  }
+
   lifecycle {
     precondition {
       condition     = data.aws_caller_identity.peer.account_id == var.vpc_a_account_id
       error_message = "The aliased peer credentials do not belong to vpc_a_account_id."
     }
-  }
-
-  tags = {
-    Name    = var.vpc_peering_name
-    Product = "vpc-peering"
   }
 }

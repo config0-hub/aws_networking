@@ -1,5 +1,5 @@
 variable "aws_default_region" {
-  description = "The AWS region where resources will be created"
+  description = "AWS region for the provider"
   type        = string
   default     = "eu-west-1"
 }
@@ -10,18 +10,17 @@ variable "public_subnet_id" {
 }
 
 variable "private_route_table_id" {
-  description = "The ID of the private route table that will use the NAT Gateway"
+  description = "Private route table that receives the default IPv4 route"
   type        = string
 }
 
 variable "nat_gateway_name" {
-  description = "The name tag to assign to the NAT Gateway"
+  description = "Name tag for the public NAT gateway"
   type        = string
 }
 
 variable "cloud_tags" {
-  description = "Additional tags as a map to apply to all resources"
+  description = "Default tags for AWS resources that support tagging"
   type        = map(string)
   default     = {}
 }
-

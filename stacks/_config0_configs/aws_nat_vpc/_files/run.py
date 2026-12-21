@@ -19,19 +19,18 @@ from config0_publisher.terraform import TFConstructor
 
 
 def run(stackargs):
-
-    # instantiate authoring stack
+    """Route private IPv4 traffic through a NAT gateway in a public subnet."""
     stack = newStack(stackargs)
 
     stack.parse.add_required(key="nat_gateway_name",
                              tags="tfvar",
                              types="str")
 
-    # the nat needs to be attached to a public subnet
+    # Use the first public subnet ID in sorted order.
     stack.parse.add_required(key="public_subnet_ids",
                              types="str")
 
-    # the route table is private one - not public - a bit nuanced
+    # The default route belongs in the private route table.
     stack.parse.add_required(key="private_route_table_id",
                              tags="tfvar",
                              types="str")
@@ -41,14 +40,10 @@ def run(stackargs):
                              tags="tfvar,db,resource,tf_exec_env",
                              types="str")
 
-    # add execgroup
     stack.add_execgroup("config0-hub:::aws_networking::natgw_vpc",
                         "tf_execgroup")
-
-    # add substack
     stack.add_substack("config0-hub:::config0_core::tf_executor")
 
-    # initialize
     stack.init_variables()
     stack.init_execgroups()
     stack.init_substacks()
@@ -60,11 +55,13 @@ def run(stackargs):
                        tags="tfvar",
                        types="str")
 
-    tf = TFConstructor(stack=stack,
-                       execgroup_name=stack.tf_execgroup.name,
-                       provider="aws",
-                       resource_name=stack.nat_gateway_name,
-                       resource_type="nat_gateway")
+    tf = TFConstructor(
+        stack=stack,
+        execgroup_name=stack.tf_execgroup.name,
+        provider="aws",
+        resource_name=stack.nat_gateway_name,
+        resource_type="nat_gateway"
+    )
 
     tf.include(values={
         "aws_default_region": stack.aws_default_region,
@@ -78,8 +75,6 @@ def run(stackargs):
                     "public_ip",
                     "allocation_id"])
 
-    # finalize the tf_executor
-    stack.tf_executor.insert(display=True,
-                             **tf.get())
+    stack.tf_executor.insert(display=True, **tf.get())
 
     return stack.get_results()

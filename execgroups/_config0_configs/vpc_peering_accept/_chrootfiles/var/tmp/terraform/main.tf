@@ -8,6 +8,7 @@ resource "aws_vpc_peering_connection_accepter" "accept" {
   }
 }
 
+# Install the route on the accepter side only after acceptance.
 resource "aws_route" "to_vpc_b" {
   route_table_id            = var.vpc_a_route_table_id
   destination_cidr_block    = var.vpc_b_cidr_block

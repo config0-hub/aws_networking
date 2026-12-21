@@ -2,7 +2,7 @@
 
 ## Description
 
-This stack creates requester VPC-B and its main route table in the default AWS account, verifies accepter VPC-A through an aliased AWS provider, and creates the cross-account VPC peering request.
+Run this stack in account B to create VPC-B and request peering with VPC-A. The `aws.peer` provider reads VPC-A and verifies that the peer credentials match `vpc_a_account_id`.
 
 The Terraform boundary passes the live peer credentials as `TF_VAR_AWS_ACCESS_KEY_ID_PEER`, `TF_VAR_AWS_SECRET_ACCESS_KEY_PEER`, and `TF_VAR_AWS_SESSION_TOKEN_PEER`. The aliased provider consumes the matching sensitive Terraform variables without storing their values in stack order data.
 

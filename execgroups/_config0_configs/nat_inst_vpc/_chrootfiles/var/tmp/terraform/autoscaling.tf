@@ -5,18 +5,22 @@ resource "aws_autoscaling_group" "default" {
   max_size            = 1
   vpc_zone_identifier = [var.public_subnet_id]
 
+  # Use a single capacity source for the group: Spot or On-Demand.
   mixed_instances_policy {
     instances_distribution {
       on_demand_base_capacity                  = var.use_spot_instance ? 0 : 1
       on_demand_percentage_above_base_capacity = var.use_spot_instance ? 0 : 100
     }
+
     launch_template {
       launch_template_specification {
         launch_template_id = aws_launch_template.default.id
         version            = "$Latest"
       }
+
       dynamic "override" {
         for_each = var.instance_types
+
         content {
           instance_type = override.value
         }
@@ -26,6 +30,7 @@ resource "aws_autoscaling_group" "default" {
 
   dynamic "tag" {
     for_each = local.common_tags
+
     content {
       key                 = tag.key
       value               = tag.value
@@ -37,4 +42,3 @@ resource "aws_autoscaling_group" "default" {
     create_before_destroy = true
   }
 }
-

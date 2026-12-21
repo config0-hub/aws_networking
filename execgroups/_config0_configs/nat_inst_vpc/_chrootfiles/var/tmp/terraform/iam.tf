@@ -28,6 +28,7 @@ resource "aws_iam_role_policy_attachment" "ssm" {
   role       = aws_iam_role.default.name
 }
 
+# configure.sh disables source/destination checks and updates the first private route table.
 resource "aws_iam_role_policy" "ec2" {
   role = aws_iam_role.default.name
   name = "${var.service_name}-nat-inst"
@@ -56,4 +57,3 @@ resource "aws_iam_role_policy" "ec2" {
     ]
   })
 }
-

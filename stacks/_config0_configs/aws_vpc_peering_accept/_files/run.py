@@ -19,6 +19,7 @@ from config0_publisher.terraform import TFConstructor
 
 
 def run(stackargs):
+    """Accept peering in account A and route traffic from VPC-A to VPC-B."""
     stack = newStack(stackargs)
 
     stack.parse.add_required(key="vpc_peering_name",

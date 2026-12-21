@@ -9,7 +9,7 @@ output "vpc_peering_status" {
 }
 
 output "vpc_a_route_id" {
-  description = "ID of VPC-A's route to VPC-B"
+  description = "ID of the route in VPC-A that sends traffic for VPC-B through the peering connection"
   value       = aws_route.to_vpc_b.id
 }
 

@@ -1,13 +1,6 @@
 # AWS API Gateway Lambda Integration
 
-This OpenTofu module creates an AWS API Gateway with Lambda integration. It configures both root and non-root paths to forward requests to a Lambda function.
-
-## Features
-
-- Creates a regional API Gateway REST API
-- Configures both root and non-root endpoints
-- Sets up necessary permissions for Lambda invocation
-- Supports custom tagging
+This module defines a regional REST API with two POST methods. The root and greedy paths each have a POST proxy integration pointing to the same Lambda function. Both methods set authorization to `NONE`.
 
 ## Usage
 
@@ -21,7 +14,7 @@ module "api_gateway" {
   resource_name      = "api"
   stage              = "v1"
   aws_default_region = "us-west-2"
-  
+
   cloud_tags = {
     Environment = "Production"
     Project     = "MyProject"
@@ -33,29 +26,25 @@ module "api_gateway" {
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| `lambda_invoke_arn` | The ARN of the Lambda function to invoke | `string` | n/a | yes |
+| `lambda_invoke_arn` | Lambda invoke ARN for the proxy integrations | `string` | n/a | yes |
 | `lambda_name` | The name of the Lambda function | `string` | n/a | yes |
 | `apigateway_name` | The name for the API Gateway | `string` | `"api-test"` | no |
-| `resource_name` | The name of the resource path for the API Gateway | `string` | `"codebuild"` | no |
+| `resource_name` | Name of the greedy path parameter | `string` | `"codebuild"` | no |
 | `stage` | The deployment stage for the API Gateway | `string` | `"v1"` | no |
 | `aws_default_region` | The AWS region where resources will be created | `string` | `"eu-west-1"` | no |
-| `cloud_tags` | Additional tags to apply to cloud resources | `map(string)` | `{}` | no |
+| `cloud_tags` | Default tags for AWS resources that support tagging | `map(string)` | `{}` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| `base_url` | The base URL for the API Gateway |
+| `base_url` | Stage URL with `resource_name` appended |
 | `arn` | The execution ARN of the API Gateway |
 
 ## Requirements
 
-- OpenTofu >= 1.8.8
-- AWS Provider
-
-## Note
-
-This module configures both a root endpoint and a path-based endpoint that both forward to the same Lambda function.
+- OpenTofu or Terraform `>= 1.1.0`
+- AWS provider `~> 5.0`
 
 ## License
 

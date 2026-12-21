@@ -1,17 +1,17 @@
 variable "aws_default_region" {
-  description = "AWS Region for the resources"
+  description = "AWS region for the provider"
   type        = string
   default     = "us-east-1"
 }
 
 variable "enabled" {
-  description = "Whether to enable the NAT instance (resources will still be created but ASG will have 0 instances if false)"
+  description = "Run one NAT instance when true. When false, keep the Auto Scaling group at zero capacity."
   type        = bool
   default     = true
 }
 
 variable "service_name" {
-  description = "Name of the service/component for resource naming and tagging"
+  description = "Prefix for NAT resource names and Name tags"
   type        = string
 }
 
@@ -26,13 +26,13 @@ variable "public_subnet_id" {
 }
 
 variable "route_table_private_ids" {
-  description = "List of route table IDs for private subnets that will use the NAT instance as their gateway"
+  description = "Private route table IDs. Supply at least one. Only the first receives the default IPv4 route."
   type        = list(string)
   default     = []
 }
 
 variable "image_id" {
-  description = "AMI ID for the NAT instance (defaults to latest Amazon Linux 2023 if not specified)"
+  description = "AMI ID for the NAT instance. An empty string selects the latest matching Amazon Linux 2023 image."
   type        = string
   default     = ""
 }
@@ -44,7 +44,7 @@ variable "instance_types" {
 }
 
 variable "use_spot_instance" {
-  description = "Whether to use spot instances (lower cost but may be terminated) or on-demand instances"
+  description = "Use Spot capacity instead of On-Demand capacity"
   type        = bool
   default     = true
 }
@@ -56,7 +56,7 @@ variable "ssh_key_name" {
 }
 
 variable "cloud_tags" {
-  description = "Additional tags to apply to all resources created by this module"
+  description = "Default tags for AWS resources that support tagging"
   type        = map(string)
   default     = {}
 }
@@ -68,13 +68,13 @@ variable "user_data_write_files" {
 }
 
 variable "user_data_runcmd" {
-  description = "Additional commands to run via cloud-init (see cloud-init runcmd documentation for format)"
+  description = "Additional cloud-init commands to run after configure.sh"
   type        = list(list(string))
   default     = []
 }
 
 variable "ssm_policy_arn" {
-  description = "ARN of the IAM policy for AWS Systems Manager to be attached to the instance profile"
+  description = "Systems Manager policy ARN to attach to the instance role"
   type        = string
   default     = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
 }

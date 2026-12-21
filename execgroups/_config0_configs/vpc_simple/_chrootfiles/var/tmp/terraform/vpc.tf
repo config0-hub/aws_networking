@@ -3,10 +3,6 @@ resource "aws_vpc" "main" {
   enable_dns_support   = true
   enable_dns_hostnames = true
 
-  lifecycle {
-    ignore_changes = [tags]
-  }
-
   tags = merge(
     var.cloud_tags,
     var.vpc_tags,
@@ -15,14 +11,14 @@ resource "aws_vpc" "main" {
       Product = "vpc"
     },
   )
-}
-
-resource "aws_internet_gateway" "this" {
-  vpc_id = aws_vpc.main.id
 
   lifecycle {
     ignore_changes = [tags]
   }
+}
+
+resource "aws_internet_gateway" "this" {
+  vpc_id = aws_vpc.main.id
 
   tags = merge(
     var.cloud_tags,
@@ -32,4 +28,8 @@ resource "aws_internet_gateway" "this" {
       Product = "internet-gateway"
     },
   )
+
+  lifecycle {
+    ignore_changes = [tags]
+  }
 }

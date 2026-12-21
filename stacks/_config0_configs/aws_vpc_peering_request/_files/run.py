@@ -19,6 +19,7 @@ from config0_publisher.terraform import TFConstructor
 
 
 def run(stackargs):
+    """Create VPC-B and request peering with VPC-A using the peer connection."""
     stack = newStack(stackargs)
 
     stack.parse.add_required(key="vpc_peering_name",

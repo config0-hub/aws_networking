@@ -1,23 +1,23 @@
 # AWS API Gateway Lambda Integration
 
 ## Description
-This stack creates an API Gateway that integrates with an AWS Lambda function. It establishes the necessary connection between the API Gateway and Lambda function, allowing HTTP requests to trigger Lambda execution.
+The stack looks up one Lambda function by name, AWS region and execution account. It uses the function's invoke ARN for POST requests to the API root and proxy path. The stack displays `base_url` and the REST API execution ARN.
 
 ## Variables
 
-### Required Variables
+### Required variables
 
 | Name | Description | Default |
 |------|-------------|---------|
 | apigateway_name | API Gateway resource name | &nbsp; |
 | lambda_name | Lambda function name | &nbsp; |
 
-### Optional Variables
+### Optional variables
 
 | Name | Description | Default |
 |------|-------------|---------|
-| stage | API Gateway deployment stage | v1 |
-| aws_default_region | Default AWS region | eu-west-1 |
+| stage | API Gateway deployment stage | `v1` |
+| aws_default_region | AWS region | `eu-west-1` |
 
 ## Dependencies
 

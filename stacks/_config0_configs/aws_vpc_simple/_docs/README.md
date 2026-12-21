@@ -1,25 +1,25 @@
 # AWS VPC with Security Groups
 
 ## Description
-This stack creates an AWS Virtual Private Cloud (VPC) with appropriate security groups. It supports optional EKS cluster configuration by adding the necessary tags to the VPC and subnets.
+The stack creates a VPC with public and private subnets, then calls `aws_sg` to create the security groups. Set `eks_cluster` to add the cluster tag to the VPC and load balancer tags to the subnets.
 
 ## Variables
 
-### Required Variables
+### Required variables
 
 | Name | Description | Default |
 |------|-------------|---------|
-| vpc_name | VPC network name | &nbsp; |
+| vpc_name | VPC name | &nbsp; |
 
-### Optional Variables
+### Optional variables
 
 | Name | Description | Default |
 |------|-------------|---------|
-| vpc_id | VPC network identifier | null |
+| vpc_id | VPC ID passed to the security group stack | `null` |
 | eks_cluster | EKS cluster name | &nbsp; |
-| aws_default_region | Default AWS region | eu-west-1 |
-| enable_ssm_endpoints | Opt-in: create ssm/ssmmessages/ec2messages interface endpoints for no-public-IP SSM-managed hosts | false |
-| enable_nat_gateway | Opt-in: create a NAT gateway in the first public subnet and route private-subnet egress through it | false |
+| aws_default_region | AWS region | `eu-west-1` |
+| enable_ssm_endpoints | Opt-in: create ssm/ssmmessages/ec2messages interface endpoints for no-public-IP SSM-managed hosts | `false` |
+| enable_nat_gateway | Opt-in: create a NAT gateway in the first public subnet and route private-subnet egress through it | `false` |
 
 ## Dependencies
 
@@ -31,7 +31,7 @@ This stack creates an AWS Virtual Private Cloud (VPC) with appropriate security 
 - [config0-hub:::aws_networking::vpc_simple](https://api-app.config0.com/web_api/v1.0/exec/groups/config0-hub/aws_networking/vpc_simple)
 
 ### Scripts
-None
+- `config0-hub:::terraform::resource_wrapper` runs the VPC execgroup.
 
 ## License
 <pre>

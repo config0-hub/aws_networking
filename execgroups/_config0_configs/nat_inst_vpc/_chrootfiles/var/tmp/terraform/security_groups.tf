@@ -23,6 +23,7 @@ resource "aws_security_group_rule" "ingress_any" {
   protocol          = "all"
 }
 
+# Unlike the VPC ingress rule, this rule allows SSH from any IPv4 address.
 resource "aws_security_group_rule" "ssh" {
   security_group_id = aws_security_group.default.id
   type              = "ingress"
@@ -31,4 +32,3 @@ resource "aws_security_group_rule" "ssh" {
   to_port           = 22
   protocol          = "tcp"
 }
-

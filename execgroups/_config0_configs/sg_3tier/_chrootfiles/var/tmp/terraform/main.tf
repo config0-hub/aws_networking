@@ -1,12 +1,5 @@
-/**
- * # AWS Security Groups Module
- *
- * This module creates a set of security groups for a layered architecture:
- * - Bastion: Entry point for administrative access
- * - Web: Public-facing web servers
- * - API: Internal API servers
- * - Database: Backend database servers
- */
+# The web group can reach the API group, and the API group can reach the
+# database group. The bastion group has SSH access to all three.
 
 locals {
   # Unset sg_name keeps the original names: the bare tier for `name`,

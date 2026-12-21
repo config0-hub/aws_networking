@@ -1,3 +1,3 @@
-# VPC peering request Terraform
+# Request VPC peering from account B
 
-Creates requester VPC-B and its main route table in the default AWS account, verifies VPC-A through the `aws.peer` provider, and requests cross-account VPC peering. The peer provider receives short-lived `_PEER` credentials through sensitive Terraform variables.
+The default provider creates VPC-B and manages its main route table. The `aws.peer` provider uses short-lived `_PEER` credentials to look up VPC-A. The request checks the peer account ID and leaves acceptance to account A.

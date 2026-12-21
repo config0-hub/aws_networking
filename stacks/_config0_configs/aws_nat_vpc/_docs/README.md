@@ -1,7 +1,7 @@
 # AWS NAT Gateway
 
 ## Description
-This stack creates an AWS NAT Gateway in a public subnet and configures it for private subnet routing.
+The stack sorts `public_subnet_ids` and places one NAT gateway in the first subnet. It routes outbound IPv4 traffic from `private_route_table_id` through that gateway.
 
 ## Variables
 
@@ -17,7 +17,7 @@ This stack creates an AWS NAT Gateway in a public subnet and configures it for p
 
 | Name | Description | Default |
 |------|-------------|---------|
-| aws_default_region | Default AWS region | eu-west-1 |
+| aws_default_region | AWS region | `eu-west-1` |
 
 ## Dependencies
 

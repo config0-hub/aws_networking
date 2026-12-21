@@ -1,5 +1,4 @@
-# NAT Gateway Configuration
-# Allows instances in private subnets to connect to the internet
+# Place the gateway in a public subnet and the default route in the private table.
 
 resource "aws_nat_gateway" "nat_gateway" {
   allocation_id = aws_eip.nat_eip.id
@@ -14,7 +13,7 @@ resource "aws_nat_gateway" "nat_gateway" {
 }
 
 resource "aws_eip" "nat_eip" {
-  domain = "vpc" # Updated from 'vpc = true' to match OpenTofu 1.8.8 standard
+  domain = "vpc"
 }
 
 resource "aws_route" "private_route" {
@@ -22,4 +21,3 @@ resource "aws_route" "private_route" {
   destination_cidr_block = "0.0.0.0/0"
   nat_gateway_id         = aws_nat_gateway.nat_gateway.id
 }
-

@@ -1,5 +1,5 @@
 output "connectivity_type" {
-  description = "The connectivity type of the NAT Gateway (public or private)"
+  description = "Connectivity type of the public NAT gateway"
   value       = aws_nat_gateway.nat_gateway.connectivity_type
 }
 
@@ -19,6 +19,6 @@ output "public_ip" {
 }
 
 output "allocation_id" {
-  description = "The allocation ID of the Elastic IP address for the gateway"
+  description = "Allocation ID of the Elastic IP assigned to the gateway"
   value       = aws_nat_gateway.nat_gateway.allocation_id
 }

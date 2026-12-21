@@ -1,3 +1,2 @@
-# Gets information about the current AWS account
+# Use the execution account to scope the Lambda permission.
 data "aws_caller_identity" "current" {}
-

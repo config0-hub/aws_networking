@@ -2,7 +2,7 @@
 
 ## Description
 
-This stack runs in account B after account A accepts the VPC peering request. It creates VPC-B's route to VPC-A through the accepted peering connection.
+Run this stack in account B after `aws_vpc_peering_accept` succeeds in account A. The stack adds a route for `vpc_a_cidr_block` to VPC-B's route table.
 
 ## Required variables
 

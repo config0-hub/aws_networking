@@ -1,26 +1,26 @@
 # AWS NAT Instance with Auto Scaling Group
 
 ## Description
-This stack creates a NAT instance using an Auto Scaling Group (ASG) in an AWS VPC. The NAT instance allows private subnets to access the internet while maintaining security by preventing direct inbound access from the internet to those private instances.
+The stack sorts `public_subnet_ids` and runs a NAT instance in the first subnet. The instance configures the default route in `private_route_table_id`. Config0 records the Auto Scaling group rather than the instance because the group can replace the instance.
 
 ## Variables
 
-### Required Variables
+### Required variables
 
 | Name | Description | Default |
 |------|-------------|---------|
 | service_name | NAT instance service name | &nbsp; |
-| vpc_id | VPC network identifier | &nbsp; |
+| vpc_id | VPC ID | &nbsp; |
 | public_subnet_ids | Public subnet IDs where NAT instance will be deployed | &nbsp; |
 | private_route_table_id | Private route table ID for routing through NAT | &nbsp; |
 
-### Optional Variables
+### Optional variables
 
 | Name | Description | Default |
 |------|-------------|---------|
-| instance_types | EC2 instance types for NAT instance | t3.nano,t3a.nano,t3.micro,t3a.micro,t3.small,t3a.small |
-| ssh_key_name | SSH key identifier for resource access | null |
-| aws_default_region | Default AWS region | eu-west-1 |
+| instance_types | EC2 instance types for NAT instance | `t3.nano,t3a.nano,t3.micro,t3a.micro,t3.small,t3a.small` |
+| ssh_key_name | EC2 key pair name for SSH access to the NAT instance | `null` |
+| aws_default_region | AWS region | `eu-west-1` |
 
 ## Dependencies
 

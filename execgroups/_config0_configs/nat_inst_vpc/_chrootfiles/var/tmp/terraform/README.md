@@ -1,33 +1,24 @@
 # NAT Instance Module for OpenTofu/Terraform
 
-This module provisions a NAT instance using an Auto Scaling Group with optional spot instances for cost-effective networking in AWS environments.
+This module runs one NAT instance in an Auto Scaling group. The launch template assigns a public IP and runs `configure.sh` to enable forwarding and update the private default route.
 
-## Overview
-
-This module sets up:
-
-- An Auto Scaling Group with a single NAT instance (spot or on-demand)
-- Security group configuration for NAT functionality
-- IAM roles and policies for SSM access and route management
-- Route table updates for private subnets
-
-The NAT instance provides outbound internet access for instances in private subnets at a significantly lower cost than managed NAT Gateways, especially when using spot instances.
+Supply at least one ID in `route_table_private_ids`. The launch template and IAM policy both use only the first entry. Setting `enabled` to `false` sets the group capacity to zero but still creates the launch template and IAM policy.
 
 ## Usage
 
 ```hcl
 module "nat_instance" {
-  source = "path/to/module"
+  source = "./path/to/module"
 
-  service_name               = "myapp"
-  vpc_id                     = "vpc-12345678"
-  public_subnet_id           = "subnet-12345678"
-  route_table_private_ids    = ["rtb-12345678"]
-  
+  service_name            = "myapp"
+  vpc_id                  = "vpc-12345678"
+  public_subnet_id        = "subnet-12345678"
+  route_table_private_ids = ["rtb-12345678"]
+
   # Optional parameters
-  use_spot_instance          = true
-  ssh_key_name               = "my-key-pair"
-  instance_types             = ["t3.nano", "t3a.nano"]
+  use_spot_instance = true
+  ssh_key_name      = "my-key-pair"
+  instance_types    = ["t3.nano", "t3a.nano"]
   cloud_tags = {
     Environment = "Production"
   }
@@ -36,23 +27,23 @@ module "nat_instance" {
 
 ## Requirements
 
-- OpenTofu >= 1.8.8 or Terraform >= 1.0
-- AWS provider
+- OpenTofu or Terraform `>= 1.1.0`
+- AWS provider `~> 5.0`
 
 ## Variables
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
 | aws_default_region | AWS Region for the resources | `string` | `"us-east-1"` | no |
-| cloud_tags | Additional tags to apply to all resources created by this module | `map(string)` | `{}` | no |
+| cloud_tags | Default tags for AWS resources that support tagging | `map(string)` | `{}` | no |
 | enabled | Whether to enable the NAT instance (resources will still be created but ASG will have 0 instances if false) | `bool` | `true` | no |
 | image_id | AMI ID for the NAT instance (defaults to latest Amazon Linux 2023 if not specified) | `string` | `""` | no |
 | instance_types | List of EC2 instance types to use in the mixed instances policy (in order of preference) | `list(string)` | `["t3.nano", "t3a.nano", "t3.micro", "t3a.micro", "t3.small", "t3a.small"]` | no |
 | public_subnet_id | ID of the public subnet where the NAT instance will be placed | `string` | - | yes |
-| route_table_private_ids | List of route table IDs for private subnets that will use the NAT instance as their gateway | `list(string)` | `[]` | no |
+| route_table_private_ids | Supply at least one private route table ID. Only the first is used. | `list(string)` | `[]` | yes |
 | service_name | Name of the service/component for resource naming and tagging | `string` | - | yes |
 | ssh_key_name | Name of the EC2 key pair to assign to the NAT instance for SSH access | `string` | `""` | no |
-| ssm_policy_arn | ARN of the IAM policy for AWS Systems Manager to be attached to the instance profile | `string` | `"arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"` | no |
+| ssm_policy_arn | Systems Manager policy ARN to attach to the instance role | `string` | `"arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"` | no |
 | use_spot_instance | Whether to use spot instances (lower cost but may be terminated) or on-demand instances | `bool` | `true` | no |
 | user_data_runcmd | Additional commands to run via cloud-init (see cloud-init runcmd documentation for format) | `list(list(string))` | `[]` | no |
 | user_data_write_files | Additional files to write via cloud-init (see cloud-init write_files documentation for format) | `list(any)` | `[]` | no |
@@ -64,15 +55,9 @@ module "nat_instance" {
 |------|-------------|
 | arn | ARN of the Auto Scaling Group for the NAT instance |
 
-## Warning
+## Availability and access
 
-While this module provides a cost-effective alternative to NAT Gateways, it comes with several trade-offs:
-
-1. Single point of failure (unless you deploy multiple NAT instances in different AZs)
-2. Limited bandwidth compared to NAT Gateways
-3. When using spot instances, potential for interruption
-
-Consider using AWS-managed NAT Gateways for production workloads where reliability is more important than cost.
+The Auto Scaling group runs at most one instance. Traffic stops during replacement, including after a Spot interruption. The security group permits SSH from any IPv4 address.
 
 ## License
 

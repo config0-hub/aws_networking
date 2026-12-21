@@ -87,7 +87,7 @@ def run(stackargs):
     if stack.get_attr("eks_cluster"):
         vpc_tags[f"kubernetes.io/cluster/{stack.eks_cluster}"] = "shared"
         public_subnet_tags["kubernetes.io/role/elb"] = "1"
-        private_subnet_tags["kubernetes.io/role/internal_elb"] = "1"
+        private_subnet_tags["kubernetes.io/role/internal-elb"] = "1"
 
     stack.set_variable("vpc_tags",
                        vpc_tags,

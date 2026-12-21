@@ -2,7 +2,7 @@
 
 ## Description
 
-This stack runs in account A. It accepts a pending VPC peering connection and creates VPC-A's route to VPC-B. It promotes the accepted connection and routing inputs needed by the account-B route stack.
+Run this stack in account A to accept the pending connection and add the route from VPC-A to VPC-B. The resource record includes both VPCs' routing details for `aws_vpc_peering_routes`.
 
 ## Required variables
 
