@@ -108,6 +108,19 @@ resource "aws_api_gateway_deployment" "default" {
   rest_api_id = aws_api_gateway_rest_api.default.id
   stage_name  = var.stage
 
+  # A changed integration needs a new deployment, or the stage keeps calling
+  # the old Lambda.
+  triggers = {
+    redeployment = sha1(jsonencode([
+      aws_api_gateway_integration.lambda_non_root.uri,
+      aws_api_gateway_integration.lambda_root.uri,
+    ]))
+  }
+
+  lifecycle {
+    create_before_destroy = true
+  }
+
   depends_on = [
     aws_api_gateway_integration.lambda_non_root,
     aws_api_gateway_integration_response.IntegrationResponse,

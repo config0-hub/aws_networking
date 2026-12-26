@@ -11,7 +11,7 @@ The stack sorts `public_subnet_ids` and runs a NAT instance in the first subnet.
 |------|-------------|---------|
 | service_name | NAT instance service name | &nbsp; |
 | vpc_id | VPC ID | &nbsp; |
-| public_subnet_ids | Public subnet IDs where NAT instance will be deployed | &nbsp; |
+| public_subnet_ids | Comma-separated public subnet IDs where NAT instance will be deployed | &nbsp; |
 | private_route_table_id | Private route table ID for routing through NAT | &nbsp; |
 
 ### Optional variables

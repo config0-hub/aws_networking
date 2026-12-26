@@ -1,7 +1,7 @@
 # AWS VPC with Security Groups
 
 ## Description
-The stack creates a VPC with public and private subnets, then calls `aws_sg` to create the security groups. Set `eks_cluster` to add the cluster tag to the VPC and load balancer tags to the subnets.
+The stack creates a VPC with public and private subnets, then calls `aws_sg` to create the security groups. Set `eks_cluster` to add the cluster tag to the VPC and load balancer tags to the subnets. The tags apply when the VPC is created. Setting `eks_cluster` on a later run adds no tags.
 
 ## Variables
 

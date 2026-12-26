@@ -10,7 +10,7 @@ The stack sorts `public_subnet_ids` and places one NAT gateway in the first subn
 | Name | Description | Default |
 |------|-------------|---------|
 | nat_gateway_name | Identifier for the NAT Gateway | &nbsp; |
-| public_subnet_ids | Public subnet IDs for NAT Gateway placement | &nbsp; |
+| public_subnet_ids | Comma-separated public subnet IDs for NAT Gateway placement | &nbsp; |
 | private_route_table_id | Private route table ID for NAT Gateway configuration | &nbsp; |
 
 ### Optional
