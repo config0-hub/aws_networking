@@ -13,7 +13,7 @@ This module creates four security groups in an existing VPC. All four allow outb
 
 With `sg_name` unset the four groups keep their original names: the security-group `name` is the bare tier (`bastion`, `web`, `api`, `database`) and the `Name` tag is `<vpc_name>-bastion|web|api|database`. With `sg_name` set, both the `name` and the `Name` tag become `<sg_name>-bastion|web|api|database`.
 
-AWS security-group names are unique inside a VPC. Set `sg_name` when the VPC already carries a set of these groups (the `aws_vpc_simple` stack creates one set per VPC under the VPC's name) and this run should own a separate set, for example a run_definition that replays its own security-group Terraform inside a shared VPC.
+AWS security-group names are unique inside a VPC. Set `sg_name` when the VPC already carries a set of these groups (the `aws_vpc_simple` workflow creates one set per VPC under the VPC's name) and this run should own a separate set, for example a run_definition that replays its own security-group Terraform inside a shared VPC.
 
 ## Usage
 
