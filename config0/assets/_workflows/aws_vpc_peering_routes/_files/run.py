@@ -18,43 +18,37 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 from config0_publisher.terraform import TFConstructor
 
 
-def run(workflowargs):
+def run(wf):
     """Add the return route from VPC-B after account A accepts peering."""
-    workflow = newWorkflow(workflowargs)
+    vpc_peering_name = wf.required("vpc_peering_name",
+                                   tags="db",
+                                   types="str")
+    wf.required("vpc_peering_connection_id",
+                tags="tfvar",
+                types="str")
+    wf.required("vpc_b_route_table_id",
+                tags="tfvar",
+                types="str")
+    wf.required("vpc_a_cidr_block",
+                tags="tfvar",
+                types="str")
+    aws_default_region = wf.optional("aws_default_region",
+                                     default="eu-west-1",
+                                     tags="tfvar,db,resource,tf_exec_env",
+                                     types="str")
 
-    workflow.parse.add_required(key="vpc_peering_name",
-                                tags="db",
-                                types="str")
-    workflow.parse.add_required(key="vpc_peering_connection_id",
-                                tags="tfvar",
-                                types="str")
-    workflow.parse.add_required(key="vpc_b_route_table_id",
-                                tags="tfvar",
-                                types="str")
-    workflow.parse.add_required(key="vpc_a_cidr_block",
-                                tags="tfvar",
-                                types="str")
-    workflow.parse.add_optional(key="aws_default_region",
-                                default="eu-west-1",
-                                tags="tfvar,db,resource,tf_exec_env",
-                                types="str")
+    wf.add_execgroup("config0-hub:::aws_networking::vpc_peering_routes",
+                     "tf_execgroup")
+    wf.add_subworkflow("config0-hub:::config0_core::tf_executor")
 
-    workflow.add_execgroup("config0-hub:::aws_networking::vpc_peering_routes",
-                           "tf_execgroup")
-    workflow.add_subworkflow("config0-hub:::config0_core::tf_executor")
-
-    workflow.init_variables()
-    workflow.init_execgroups()
-    workflow.init_subworkflows()
-
-    workflow.set_variable("timeout", 600)
+    wf.vars.timeout = 600
 
     tf = TFConstructor(
-        workflow=workflow,
-        execgroup_name=workflow.tf_execgroup.name,
+        workflow=wf,
+        execgroup_name=wf.execgroups.tf_execgroup.name,
         provider="aws",
         tf_runtime="tofu:1.13.11",
-        resource_name=workflow.vpc_peering_name,
+        resource_name=vpc_peering_name,
         resource_type="vpc_peering_routes",
     )
 
@@ -66,9 +60,9 @@ def run(workflowargs):
             "vpc_a_cidr_block",
         ],
         values={
-            "aws_default_region": workflow.aws_default_region,
-            "name": workflow.vpc_peering_name,
-            "vpc_peering_name": workflow.vpc_peering_name,
+            "aws_default_region": aws_default_region,
+            "name": vpc_peering_name,
+            "vpc_peering_name": vpc_peering_name,
             "labels": {
                 "provider": "aws",
                 "component": "vpc-peering-routes",
@@ -82,6 +76,4 @@ def run(workflowargs):
         "vpc_a_cidr_block",
     ])
 
-    workflow.tf_executor.insert(display=True, **tf.get())
-
-    return workflow.get_results()
+    wf.workflows.tf_executor.insert(display=True, **tf.get())

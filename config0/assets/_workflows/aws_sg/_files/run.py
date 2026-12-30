@@ -20,85 +20,77 @@ import os
 from config0_publisher.terraform import TFConstructor
 
 
-def run(workflowargs):
-
-    # instantiate authoring workflow
-    workflow = newWorkflow(workflowargs)
+def run(wf):
 
     # Add default variables
-    workflow.parse.add_required(key="vpc_name",
-                                tags="tfvar,db,resource",
-                                types="str")
+    vpc_name = wf.required("vpc_name",
+                           tags="tfvar,db,resource",
+                           types="str")
 
-    workflow.parse.add_optional(key="vpc_id",
-                                tags="tfvar,resource",
-                                types="str",
-                                default="null")
+    vpc_id = wf.optional("vpc_id",
+                         tags="tfvar,resource",
+                         types="str",
+                         default="null")
 
-    workflow.parse.add_optional(key="aws_default_region",
-                                default="eu-west-1",
-                                tags="tfvar,db,resource,tf_exec_env",
-                                types="str")
+    aws_default_region = wf.optional("aws_default_region",
+                                     default="eu-west-1",
+                                     tags="tfvar,db,resource,tf_exec_env",
+                                     types="str")
 
     # optional base for the security-group names; defaults to vpc_name below,
     # so existing callers (incl. aws_vpc_simple's subworkflow insert) see no change.
     # set it when a scenario owns its own groups inside a vpc that already
     # carries the vpc workflow's groups - aws group names are unique per vpc
-    workflow.parse.add_optional(key="sg_name",
-                                tags="tfvar,db,resource",
-                                types="str")
+    wf.optional("sg_name",
+                tags="tfvar,db,resource",
+                types="str")
 
     # Add execgroup
-    workflow.add_execgroup("config0-hub:::aws_networking::sg_3tier")
+    wf.add_execgroup("config0-hub:::aws_networking::sg_3tier")
 
     # Add subworkflow
-    workflow.add_subworkflow('config0-hub:::config0_core::tf_executor')
-
-    # Initialize
-    workflow.init_variables()
-    workflow.init_execgroups()
-    workflow.init_subworkflows()
+    wf.add_subworkflow('config0-hub:::config0_core::tf_executor')
 
     # Resolve the VPC in this order's execution account, not by owner-wide name.
     # vpc_id defaults to the literal "null" (a truthy string), so guard on it too —
     # otherwise the lookup is skipped and the SG deploys against vpc_id="null".
-    if not workflow.vpc_id or workflow.vpc_id == "null":
-        vpc_id = workflow.get_resource(name=workflow.vpc_name,
-                                       resource_type="vpc",
-                                       provider="aws",
-                                       match={"aws_account_id": os.environ["TARGET_AWS_ACCOUNT"]},
-                                       must_exists=True,
-                                       must_be_one=True)[0]["vpc_id"]
+    if not vpc_id or vpc_id == "null":
+        vpc_id = wf.get_resource(name=vpc_name,
+                                 resource_type="vpc",
+                                 provider="aws",
+                                 match={"aws_account_id": os.environ["TARGET_AWS_ACCOUNT"]},
+                                 must_exists=True,
+                                 must_be_one=True)[0]["vpc_id"]
 
         # set variables
-        workflow.set_variable("vpc_id", vpc_id,
-                              tags="tfvar,resource",
-                              types="str")
+        wf.set_variable("vpc_id", vpc_id,
+                        tags="tfvar,resource",
+                        types="str")
 
-    if not workflow.get_attr("sg_name"):
-        workflow.set_variable("sg_name", workflow.vpc_name,
-                              tags="tfvar,db,resource",
-                              types="str")
+    if not wf.get_attr("sg_name"):
+        wf.set_variable("sg_name", vpc_name,
+                        tags="tfvar,db,resource",
+                        types="str")
 
-    workflow.set_variable("timeout", 600)
+    wf.vars.timeout = 600
 
     # use the terraform constructor (helper)
     # but this is optional
     tf = TFConstructor(
-        workflow=workflow,
+        workflow=wf,
         tf_runtime="tofu:1.13.11",
-        execgroup_name=workflow.sg_3tier.name,
+        execgroup_name=wf.execgroups.sg_3tier.name,
         provider="aws",
-        resource_name=f"{workflow.sg_name}-security-groups",
+        resource_name=f"{wf.vars.sg_name}-security-groups",
         resource_type="security_group")
 
     tf.include(values={
-        "aws_default_region": workflow.aws_default_region,
-        "name": f"{workflow.sg_name}-security-groups",
-        "sg_name": workflow.sg_name,
-        "vpc_id": workflow.vpc_id,
-        "vpc": workflow.vpc_name,
-        "vpc_name": workflow.vpc_name
+        "aws_default_region": aws_default_region,
+        "name": f"{wf.vars.sg_name}-security-groups",
+        "sg_name": wf.vars.sg_name,
+        "vpc_id": wf.vars.vpc_id,
+        "vpc": vpc_name,
+        "vpc_name": vpc_name
     })
 
     # publish the info
@@ -112,7 +104,4 @@ def run(workflowargs):
                     "vpc_id"])
 
     # finalize the tf_executor
-    workflow.tf_executor.insert(display=True,
-                                **tf.get())
-
-    return workflow.get_results()
+    wf.workflows.tf_executor.insert(display=True, **tf.get())
